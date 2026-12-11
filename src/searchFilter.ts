@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { buildPartyGroups, type PartyRole } from "./partyText";
 import { loadJobsJa } from "./jobs";
 import {
-  getUltimateAchievementGroupMap,
-  getUltimateAchievementShortMap,
+  getHighEndAchievementGroupMap,
+  getHighEndAchievementShortMap,
   type HighEndAchievementGroup,
-  type UltimateAchievementName
-} from "@piyoraik/ffxiv-lodestone-character-lookup";
+  type HighEndAchievementName
+} from "./highEndAchievements";
 
 export type MatchMode = "and" | "or";
 
@@ -133,16 +133,16 @@ function filterRoleItems(
 }
 
 function computeAchievementShortsByGroup(listing: Listing): Record<HighEndAchievementGroup, string[]> {
-  const shortMap = getUltimateAchievementShortMap();
-  const groupMap = getUltimateAchievementGroupMap();
+  const shortMap = getHighEndAchievementShortMap();
+  const groupMap = getHighEndAchievementGroupMap();
 
   const result: Record<HighEndAchievementGroup, string[]> = { ultimate: [], savage: [] };
   const clears = listing.creatorUltimateClears ?? [];
 
   for (const name of clears) {
-    const group = groupMap.get(name as UltimateAchievementName);
+    const group = groupMap.get(name as HighEndAchievementName);
     if (!group) continue;
-    const short = shortMap.get(name as UltimateAchievementName) ?? name;
+    const short = shortMap.get(name as HighEndAchievementName) ?? name;
     result[group].push(short);
   }
 

@@ -1,10 +1,10 @@
 import type { Listing } from "./types";
 import {
-  getUltimateAchievementGroupMap,
-  getUltimateAchievementShortMap,
+  getHighEndAchievementGroupMap,
+  getHighEndAchievementShortMap,
   type HighEndAchievementGroup,
-  type UltimateAchievementName
-} from "@piyoraik/ffxiv-lodestone-character-lookup";
+  type HighEndAchievementName
+} from "./highEndAchievements";
 
 export type PartyRole = "tank" | "healer" | "dps";
 
@@ -140,11 +140,11 @@ function formatHighEndClears(listing: Listing, group: HighEndAchievementGroup): 
   const clears = listing.creatorUltimateClears ?? [];
   if (clears.length === 0) return "なし";
 
-  const shortMap = getUltimateAchievementShortMap();
-  const groupMap = getUltimateAchievementGroupMap();
+  const shortMap = getHighEndAchievementShortMap();
+  const groupMap = getHighEndAchievementGroupMap();
   const short = clears
-    .filter((name) => groupMap.get(name as UltimateAchievementName) === group)
-    .map((name) => shortMap.get(name as UltimateAchievementName) ?? name);
+    .filter((name) => groupMap.get(name as HighEndAchievementName) === group)
+    .map((name) => shortMap.get(name as HighEndAchievementName) ?? name);
 
   return short.length > 0 ? short.join(" / ") : "なし";
 }

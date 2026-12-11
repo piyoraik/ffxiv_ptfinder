@@ -1,10 +1,6 @@
 {
   "dutyTitle": {
-    "terms": ["絶もうひとつの未来"],
+    "terms": ["至天の座アルカディア零式：ヘビー級2"],
     "mode": "or"
-  },
-  "requirements": {
-    "terms": ["練習"],
-    "mode": "and"
   }
 }

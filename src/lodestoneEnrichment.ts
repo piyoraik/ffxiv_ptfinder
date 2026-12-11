@@ -1,11 +1,23 @@
 import type { Listing } from "./types";
 import {
-  buildAchievementCategoryUrl,
-  fetchAchievementCategoryHtml,
-  parseUltimateClearsFromAchievementHtml,
   buildLodestoneSearchUrl,
-  fetchTopCharacterUrl
+  fetchAchievementDetailsByCategory,
+  fetchTopCharacterResult,
+  getAchievementCategoryId
 } from "@piyoraik/ffxiv-lodestone-character-lookup";
+
+const LODESTONE_BASE_URL = "https://jp.finalfantasyxiv.com";
+
+function buildRaidsAchievementUrl(characterUrl: string): string | undefined {
+  const categoryId = getAchievementCategoryId("raids");
+  const match = characterUrl.match(/\/lodestone\/character\/(\d+)\//);
+  const characterId = match?.[1];
+  if (!categoryId || !characterId) return undefined;
+  return new URL(
+    `/lodestone/character/${characterId}/achievement/category/${categoryId}/#anchor_achievement`,
+    LODESTONE_BASE_URL
+  ).toString();
+}
 
 type CacheEntry = {
   searchUrl: string;
@@ -74,24 +86,35 @@ export async function enrichListingWithLodestone(
   let ultimateClears: string[] | undefined;
 
   try {
-    characterUrl = await fetchTopCharacterUrl(searchUrl);
+    const searchResult = await fetchTopCharacterResult(searchUrl);
+    if (searchResult.status === "ok" && searchResult.characterUrl) {
+      characterUrl = searchResult.characterUrl;
+    }
   } catch {
     // 失敗しても後続処理は継続する
     characterUrl = undefined;
   }
 
   if (characterUrl) {
-    achievementUrl = buildAchievementCategoryUrl(characterUrl);
-    if (achievementUrl) {
-      try {
-        const html = await fetchAchievementCategoryHtml(achievementUrl);
-        const parsed = parseUltimateClearsFromAchievementHtml(html);
-        ultimateStatus = parsed.status;
-        ultimateClears = parsed.clears;
-      } catch {
+    achievementUrl = buildRaidsAchievementUrl(characterUrl);
+    try {
+      const result = await fetchAchievementDetailsByCategory(characterUrl, "raids", {
+        includeRequirements: false
+      });
+      if (result.status === "ok") {
+        ultimateStatus = "ok";
+        const entries = result.achievements.raids ?? [];
+        ultimateClears = entries.filter((entry) => Boolean(entry.date)).map((entry) => entry.name);
+      } else if (result.status === "private") {
+        ultimateStatus = "private_or_unavailable";
+        ultimateClears = [];
+      } else {
         ultimateStatus = "error";
         ultimateClears = undefined;
       }
+    } catch {
+      ultimateStatus = "error";
+      ultimateClears = undefined;
     }
   }
 
